@@ -19,6 +19,12 @@ header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.step{padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.num{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.12em}.step strong{display:block;margin:7px 0 4px;font-size:13px}.step p{margin:0;color:var(--muted);font-size:12px}
 footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.shell{padding:0 15px}.grid,.projects,.steps{grid-template-columns:1fr}.hero{padding-top:34px}.topright{display:none}footer{flex-direction:column}}
+
+.authbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 28px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.authuser{display:flex;align-items:center;gap:11px}.authuser img{width:34px;height:34px;border-radius:50%}.authmeta strong{display:block;font-size:13px}.authmeta small{color:var(--muted);font-size:11px}
+.btn{border:1px solid #49628b;background:#253149;color:var(--text);padding:9px 13px;border-radius:9px;font:600 12px inherit;cursor:pointer}.btn:hover{background:#30415f}.btn.secondary{border-color:var(--line);background:transparent}
+.repo-live{margin:0 0 26px}.repo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.repo-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}.repo-item a{font-weight:700;font-size:13px;color:var(--accent)}.repo-item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.run{margin-top:9px;font-size:11px;color:var(--muted)}.run.success{color:var(--green)}.run.failure{color:#ff9999}.run.pending{color:var(--amber)}.muted{color:var(--muted);font-size:12px}
+@media(max-width:600px){.repo-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -26,6 +32,15 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
 <header><a class="brand" href="./">ORIANT <span>CONTROL</span></a><div class="topright">Единая панель проектов · v0.1</div></header>
 <main>
 <section class="hero"><div class="eyebrow">Центр управления</div><h1>Все проекты.<br>Одно место.</h1><p class="intro">Панель для контроля инфраструктуры Oriant: репозитории, базы данных, серверные функции и инструменты. Подключения и действия будем добавлять постепенно.</p></section>
+
+<section class="authbar" id="authbar">
+  <div class="authuser"><div class="authmeta"><strong id="auth-title">Проверяем подключение GitHub…</strong><small id="auth-sub">Защищённая сессия через Cloudflare</small></div></div>
+  <div><button class="btn" id="login-btn" hidden>Войти через GitHub</button><button class="btn secondary" id="logout-btn" hidden>Выйти</button></div>
+</section>
+<section class="repo-live">
+  <div class="section-title"><h2>Репозитории GitHub</h2><small id="repo-count">Загрузка…</small></div>
+  <div class="repo-list" id="repo-list"><p class="muted">Загружаем репозитории…</p></div>
+</section>
 <div class="notice"><strong>Безопасный режим.</strong> Сейчас это стартовая панель со ссылками на проекты. Она не выполняет изменения в базах и production-системах. Секреты и API-ключи сюда вводить не нужно.</div>
 <div class="section-title"><h2>Интеграции</h2><small>Подключим поэтапно</small></div>
 <section class="grid">
@@ -50,5 +65,73 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
 </main>
 <footer><span>ORIANT CONTROL PANEL</span><span>Доступ только владельцу · Изменения production — с подтверждением</span></footer>
 </div>
+
+<script>
+(() => {
+  const API = "https://oriant-control-api.oriant765.workers.dev";
+  const $ = (id) => document.getElementById(id);
+  const descriptions = {
+    "oriant-flow":"Генератор рифм и рэп-дуэли",
+    "PhoneRecord-Importer":"Импорт записей звонков",
+    "PhoneRecord-Transcriber":"Расшифровка звонков",
+    "oriant-control-panel":"Сама панель управления"
+  };
+  async function api(path, options={}) {
+    const response = await fetch(API + path, { credentials:"include", ...options });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || data.error || ("HTTP " + response.status));
+    return data;
+  }
+  function showLoggedOut(message) {
+    $("auth-title").textContent = message || "GitHub не подключён";
+    $("auth-sub").textContent = "Войдите, чтобы загрузить репозитории и статусы Actions";
+    $("login-btn").hidden = false; $("logout-btn").hidden = true;
+    $("repo-count").textContent = "Требуется вход";
+    $("repo-list").innerHTML = '<p class="muted">После входа здесь появятся ваши репозитории.</p>';
+  }
+  async function loadRuns(repo) {
+    const node = document.getElementById("run-" + repo.name);
+    try {
+      const data = await api("/api/repos/" + encodeURIComponent(repo.owner.login) + "/" + encodeURIComponent(repo.name) + "/actions/runs");
+      const runs = data.workflow_runs || data.runs || [];
+      if (!runs.length) { node.textContent = "Actions: запусков пока нет"; return; }
+      const r = runs[0];
+      const status = r.conclusion || r.status || "unknown";
+      node.textContent = "Последний запуск: " + status + (r.name ? " · " + r.name : "");
+      node.className = "run " + (status === "success" ? "success" : (["failure","cancelled","timed_out"].includes(status) ? "failure" : "pending"));
+    } catch(e) { node.textContent = "Статус Actions недоступен"; }
+  }
+  async function loadRepos() {
+    const data = await api("/api/repos");
+    const repos = data.repositories || [];
+    $("repo-count").textContent = repos.length + " репозитория";
+    if (!repos.length) { $("repo-list").innerHTML = '<p class="muted">Приложению пока не предоставлен доступ к репозиториям.</p>'; return; }
+    $("repo-list").innerHTML = repos.map(r => {
+      const owner = r.full_name.split("/")[0];
+      return '<article class="repo-item"><a href="' + r.html_url + '" target="_blank" rel="noopener">' + r.name + ' ↗</a><small>' + (descriptions[r.name] || "GitHub-репозиторий") + ' · ветка ' + r.default_branch + '</small><div class="run" id="run-' + r.name + '">Проверяем Actions…</div></article>';
+    }).join("");
+    repos.forEach(loadRuns);
+  }
+  async function init() {
+    try {
+      const me = await api("/api/me");
+      if (!me.authenticated) { showLoggedOut(); return; }
+      $("auth-title").textContent = "Подключён GitHub: " + me.user.login;
+      $("auth-sub").textContent = "Авторизация активна · защищённая сессия";
+      $("login-btn").hidden = true; $("logout-btn").hidden = false;
+      await loadRepos();
+    } catch(e) {
+      showLoggedOut("Не удалось проверить авторизацию");
+      $("auth-sub").textContent = e.message;
+    }
+  }
+  $("login-btn").addEventListener("click", () => location.href = API + "/auth/login");
+  $("logout-btn").addEventListener("click", async () => {
+    try { await api("/auth/logout", {method:"POST"}); } catch(e) {}
+    showLoggedOut("Вы вышли из GitHub");
+  });
+  init();
+})();
+</script>
 </body>
 </html>
