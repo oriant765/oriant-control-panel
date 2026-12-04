@@ -38,20 +38,9 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
   <div><button class="btn" id="login-btn" hidden>Войти через GitHub</button><button class="btn secondary" id="logout-btn" hidden>Выйти</button></div>
 </section>
 <section class="repo-live" id="neon-monitor">
-  <div class="section-title"><h2>Neon · состояние баз</h2><small>Срез проверки: 4 декабря 2026</small></div>
-  <div class="repo-list">
-    <article class="repo-item">
-      <a href="https://console.neon.tech/app/projects/steep-leaf-04013676/branches/br-proud-mouse-bjaiq5ke" target="_blank" rel="noopener">Production ↗</a>
-      <small>Ветка production · 46,8 МиБ данных</small>
-      <div class="run success">Ветка: ready · Compute: idle (автопауза)</div>
-    </article>
-    <article class="repo-item">
-      <a href="https://console.neon.tech/app/projects/steep-leaf-04013676/branches/br-orange-rice-bjx5faxy" target="_blank" rel="noopener">Test ↗</a>
-      <small>Ветка oriant-migration-test · 48,3 МиБ данных</small>
-      <div class="run success">Ветка: ready · Compute: idle (автопауза)</div>
-    </article>
-  </div>
-  <p class="muted">Это результат последней проверки через Neon. Автоматическое обновление статусов подключим отдельно.</p>
+  <div class="section-title"><h2>Neon · состояние баз</h2><small id="neon-checked-at">Ожидает проверки</small></div>
+  <div class="repo-list" id="neon-list"><p class="muted">Статус Neon появится после входа через GitHub.</p></div>
+  <p class="muted" id="neon-note">Данные загружаются напрямую из Neon API через защищённый Cloudflare Worker.</p>
 </section>
 <section class="repo-live">
   <div class="section-title"><h2>Репозитории GitHub</h2><small id="repo-count">Загрузка…</small></div>
@@ -128,6 +117,37 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
     }).join("");
     repos.forEach(loadRuns);
   }
+  async function loadNeon() {
+    const list = $("neon-list"), stamp = $("neon-checked-at"), note = $("neon-note");
+    if (!list) return;
+    try {
+      const data = await api("/api/neon/status");
+      const labels = {
+        "br-proud-mouse-bjaiq5ke": "Production",
+        "br-orange-rice-bjx5faxy": "Test"
+      };
+      const branches = data.branches || [];
+      const endpoints = data.endpoints || [];
+      if (!branches.length) throw new Error("Neon не вернул сведения о двух ожидаемых ветках");
+      list.innerHTML = branches.map(b => {
+        const label = labels[b.id] || "Neon";
+        const endpoint = endpoints.find(e => e.branch_id === b.id);
+        const branchState = String(b.current_state || "unknown");
+        const computeState = endpoint ? String(endpoint.current_state || "unknown") : "endpoint отсутствует";
+        const size = b.logical_size == null ? "Размер недоступен" : (Number(b.logical_size) / 1048576).toLocaleString("ru-RU", {maximumFractionDigits:1}) + " МиБ";
+        const branchClass = branchState === "ready" ? "success" : "pending";
+        const computeClass = computeState === "active" ? "success" : (computeState === "idle" ? "pending" : "pending");
+        const url = "https://console.neon.tech/app/projects/steep-leaf-04013676/branches/" + encodeURIComponent(b.id);
+        return '<article class="repo-item"><a href="' + url + '" target="_blank" rel="noopener">' + label + ' ↗</a><small>Ветка ' + String(b.name || label).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + ' · ' + size + '</small><div class="run ' + branchClass + '">Ветка: ' + branchState.replace(/[&<>"']/g, "") + '</div><div class="run ' + computeClass + '">Compute: ' + computeState.replace(/[&<>"']/g, "") + '</div></article>';
+      }).join("");
+      stamp.textContent = "Проверено: " + new Date(data.checked_at || Date.now()).toLocaleString("ru-RU");
+      note.textContent = "Статусы и размер данных обновляются автоматически раз в минуту. API-ключ хранится только в Cloudflare.";
+    } catch (e) {
+      stamp.textContent = "Проверка не удалась";
+      note.textContent = "Не удалось обновить статус Neon: " + e.message;
+      list.innerHTML = '<p class="muted">Нет актуальных данных. Попробуйте обновить страницу позже.</p>';
+    }
+  }
   async function init() {
     try {
       const me = await api("/api/me");
@@ -136,6 +156,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
       $("auth-sub").textContent = "Авторизация активна · защищённая сессия";
       $("login-btn").hidden = true; $("logout-btn").hidden = false;
       await loadRepos();
+      await loadNeon();
+      setInterval(loadNeon, 60000);
     } catch(e) {
       showLoggedOut("Не удалось проверить авторизацию");
       $("auth-sub").textContent = e.message;
