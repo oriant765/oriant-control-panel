@@ -92,7 +92,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
   async function loadRuns(repo) {
     const node = document.getElementById("run-" + repo.name);
     try {
-      const data = await api("/api/repos/" + encodeURIComponent(repo.owner.login) + "/" + encodeURIComponent(repo.name) + "/actions/runs");
+      const owner = repo.full_name.split("/")[0];
+      const data = await api("/api/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo.name) + "/actions/runs");
       const runs = data.workflow_runs || data.runs || [];
       if (!runs.length) { node.textContent = "Actions: запусков пока нет"; return; }
       const r = runs[0];
