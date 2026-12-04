@@ -37,6 +37,22 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
   <div class="authuser"><div class="authmeta"><strong id="auth-title">Проверяем подключение GitHub…</strong><small id="auth-sub">Защищённая сессия через Cloudflare</small></div></div>
   <div><button class="btn" id="login-btn" hidden>Войти через GitHub</button><button class="btn secondary" id="logout-btn" hidden>Выйти</button></div>
 </section>
+<section class="repo-live" id="neon-monitor">
+  <div class="section-title"><h2>Neon · состояние баз</h2><small>Срез проверки: 4 декабря 2026</small></div>
+  <div class="repo-list">
+    <article class="repo-item">
+      <a href="https://console.neon.tech/app/projects/steep-leaf-04013676/branches/br-proud-mouse-bjaiq5ke" target="_blank" rel="noopener">Production ↗</a>
+      <small>Ветка production · 46,8 МиБ данных</small>
+      <div class="run success">Ветка: ready · Compute: idle (автопауза)</div>
+    </article>
+    <article class="repo-item">
+      <a href="https://console.neon.tech/app/projects/steep-leaf-04013676/branches/br-orange-rice-bjx5faxy" target="_blank" rel="noopener">Test ↗</a>
+      <small>Ветка oriant-migration-test · 48,3 МиБ данных</small>
+      <div class="run success">Ветка: ready · Compute: idle (автопауза)</div>
+    </article>
+  </div>
+  <p class="muted">Это результат последней проверки через Neon. Автоматическое обновление статусов подключим отдельно.</p>
+</section>
 <section class="repo-live">
   <div class="section-title"><h2>Репозитории GitHub</h2><small id="repo-count">Загрузка…</small></div>
   <div class="repo-list" id="repo-list"><p class="muted">Загружаем репозитории…</p></div>
