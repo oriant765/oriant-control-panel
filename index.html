@@ -68,7 +68,8 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
     "oriant-flow":"Генератор рифм и рэп-дуэли",
     "PhoneRecord-Importer":"Импорт записей звонков",
     "PhoneRecord-Transcriber":"Расшифровка звонков",
-    "oriant-control-panel":"Сама панель управления"
+    "oriant-control-panel":"Сама панель управления",
+    "oriant-edge-functions":"Telegram webhook и серверные функции · проверки Deno и Neon"
   };
   async function api(path, options={}) {
     const response = await fetch(API + path, { credentials:"include", ...options });
@@ -99,6 +100,10 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
   async function loadRepos() {
     const data = await api("/api/repos");
     const repos = data.repositories || [];
+    // Edge Functions отслеживаем отдельно: репозиторий может отсутствовать в ограниченном списке OAuth-доступа.
+    if (!repos.some(r => r.full_name === "oriant765/oriant-edge-functions")) {
+      repos.push({name:"oriant-edge-functions",full_name:"oriant765/oriant-edge-functions",html_url:"https://github.com/oriant765/oriant-edge-functions",default_branch:"neon-adaptation"});
+    }
     $("repo-count").textContent = repos.length + " репозитория";
     if (!repos.length) { $("repo-list").innerHTML = '<p class="muted">Приложению пока не предоставлен доступ к репозиториям.</p>'; return; }
     $("repo-list").innerHTML = repos.map(r => {
