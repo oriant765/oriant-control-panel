@@ -57,12 +57,10 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
 <article class="card"><div class="card-head"><div class="icon">🚂</div><span class="status">Настроим</span></div><h3>Railway</h3><p>Сервисы, окружения, деплои, переменные и журналы.</p><a class="link" href="https://railway.com/dashboard" target="_blank" rel="noopener">Открыть Railway ↗</a></article>
 </section>
 <div class="section-title"><h2>Проекты Oriant</h2><small>Быстрый переход</small></div>
-<section class="projects">
-<a class="project" href="https://oriant765.github.io/PhoneRecord-Importer/" target="_blank" rel="noopener"><span><strong>PhoneRecord Importer</strong><small>Импорт записей звонков</small></span><span class="arrow">↗</span></a>
-<a class="project" href="https://oriant765.github.io/PhoneRecord-Transcriber/" target="_blank" rel="noopener"><span><strong>PhoneRecord Transcriber</strong><small>Расшифровка звонков</small></span><span class="arrow">↗</span></a>
-<a class="project" href="https://oriant765.github.io/oriant-flow/" target="_blank" rel="noopener"><span><strong>Oriant Flow</strong><small>Генератор рифм и рэп-дуэли</small></span><span class="arrow">↗</span></a>
-<a class="project" href="https://minecraft-server-panel-oriant765.vercel.app/" target="_blank" rel="noopener"><span><strong>Minecraft Server Panel</strong><small>Панель управления Minecraft-сервером</small></span><span class="arrow">↗</span></a>
+<section class="projects" id="projects-list">
+<a class="project" href="https://twitch-highlights.vercel.app/" target="_blank" rel="noopener"><span><strong>Twitch Highlights</strong><small>Автоматическая нарезка лучших моментов Twitch-стримов</small></span><span class="arrow">↗</span></a>
 </section>
+<p class="muted" id="projects-note">Новые проекты из подключённых GitHub-репозиториев будут появляться здесь автоматически после входа.</p>
 </main>
 <footer><span>ORIANT CONTROL PANEL</span><span>Доступ только владельцу · Изменения production — с подтверждением</span></footer>
 </div>
@@ -104,9 +102,23 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;colo
       node.className = "run " + (status === "success" ? "success" : (["failure","cancelled","timed_out"].includes(status) ? "failure" : "pending"));
     } catch(e) { node.textContent = "Статус Actions недоступен"; }
   }
+  function renderProjects(repos=[]) {
+    const section = $("projects-list");
+    if (!section) return;
+    const known = new Set(["twitch-highlights", "oriant-control-panel", "oriant-edge-functions"]);
+    const additions = repos.filter(r => !known.has(r.name)).map(r => {
+      const safeName = String(r.name || r.full_name).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const safeUrl = String(r.html_url || ("https://github.com/" + r.full_name)).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      return '<a class="project" href="' + safeUrl + '" target="_blank" rel="noopener"><span><strong>' + safeName + '</strong><small>GitHub-проект · ' + String(r.description || "Новый проект Oriant").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + '</small></span><span class="arrow">↗</span></a>';
+    }).join("");
+    section.insertAdjacentHTML("beforeend", additions);
+    const note = $("projects-note");
+    if (note) note.textContent = additions ? "Список автоматически дополнен репозиториями GitHub. Чтобы добавить новый проект, создай репозиторий в подключённом аккаунте." : "Сейчас отображается основной проект. Новые репозитории GitHub появятся здесь автоматически после входа.";
+  }
   async function loadRepos() {
     const data = await api("/api/repos");
     const repos = data.repositories || [];
+    renderProjects(repos);
     // Edge Functions отслеживаем отдельно: репозиторий может отсутствовать в ограниченном списке OAuth-доступа.
     if (!repos.some(r => r.full_name === "oriant765/oriant-edge-functions")) {
       repos.push({name:"oriant-edge-functions",full_name:"oriant765/oriant-edge-functions",html_url:"https://github.com/oriant765/oriant-edge-functions",default_branch:"neon-adaptation"});
