@@ -3,185 +3,131 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#10131b">
-<title>Oriant Control Panel</title>
+<meta name="theme-color" content="#f7fbfa">
+<title>Oriant Panel</title>
 <style>
-:root{color-scheme:dark;--bg:#10131b;--panel:#171c27;--panel2:#1d2432;--line:#2b3445;--text:#edf2fb;--muted:#98a4b8;--accent:#91b7ff;--green:#72d6ad;--amber:#f0c477}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#1c2a43 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-a{color:inherit;text-decoration:none}.shell{max-width:1180px;margin:auto;padding:0 24px}
-header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
-.brand{font-size:19px;font-weight:800;letter-spacing:.08em}.brand span{color:var(--accent)}.topright{color:var(--muted);font-size:12px}
-.hero{padding:46px 0 28px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:800}h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:12px 0} .intro{color:var(--muted);max-width:650px;margin:0}
-.notice{margin:22px 0 26px;padding:15px 17px;border:1px solid #67532f;background:#302719;border-radius:12px;color:#f3d8a5;font-size:13px}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin:30px 0 13px}.section-title h2{font-size:16px;margin:0}.section-title small{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,var(--panel),#151a24);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.icon{width:38px;height:38px;display:grid;place-items:center;background:#253149;border-radius:11px;font-size:18px}.status{font-size:10px;color:var(--amber);border:1px solid #665431;border-radius:99px;padding:4px 8px;white-space:nowrap}.card h3{font-size:15px;margin:15px 0 5px}.card p{font-size:12px;color:var(--muted);margin:0;min-height:38px}.card a.link{display:inline-block;margin-top:14px;color:var(--accent);font-size:12px;font-weight:700}.card a.link:hover{text-decoration:underline}
-.projects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.project{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--line);padding:15px 17px;border-radius:12px}.project strong{display:block;font-size:13px}.project small{color:var(--muted);font-size:11px}.arrow{color:var(--accent);font-size:18px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.step{padding:17px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.num{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.12em}.step strong{display:block;margin:7px 0 4px;font-size:13px}.step p{margin:0;color:var(--muted);font-size:12px}
-footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 30px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px}
-@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.shell{padding:0 15px}.grid,.projects,.steps{grid-template-columns:1fr}.hero{padding-top:34px}.topright{display:none}footer{flex-direction:column}}
-
-.authbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 28px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.authuser{display:flex;align-items:center;gap:11px}.authuser img{width:34px;height:34px;border-radius:50%}.authmeta strong{display:block;font-size:13px}.authmeta small{color:var(--muted);font-size:11px}
-.btn{border:1px solid #49628b;background:#253149;color:var(--text);padding:9px 13px;border-radius:9px;font:600 12px inherit;cursor:pointer}.btn:hover{background:#30415f}.btn.secondary{border-color:var(--line);background:transparent}
-.repo-live{margin:0 0 26px}.repo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.repo-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}.repo-item a{font-weight:700;font-size:13px;color:var(--accent)}.repo-item small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.run{margin-top:9px;font-size:11px;color:var(--muted)}.run.success{color:var(--green)}.run.failure{color:#ff9999}.run.pending{color:var(--amber)}.muted{color:var(--muted);font-size:12px}
-@media(max-width:600px){.repo-list{grid-template-columns:1fr}}
+:root{color-scheme:light;--bg:#f7fbfa;--surface:#fff;--ink:#172b2b;--muted:#718584;--line:#e4eeec;--teal:#2aa99d;--teal-dark:#187f78;--soft:#eaf7f5;--shadow:0 18px 50px rgba(31,91,85,.07)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,rgba(72,190,177,.13),transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+.shell{width:min(1080px,calc(100% - 48px));margin:0 auto}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-size:16px;font-weight:850;letter-spacing:.13em}
+.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#45c5b7,#218f86);display:grid;place-items:center;color:#fff;font-size:16px;box-shadow:0 7px 18px rgba(42,169,157,.2)}
+.brand span:last-child{color:var(--teal-dark)}
+.auth{display:flex;align-items:center;gap:10px}
+.auth-label{font-size:12px;color:var(--muted)}
+.btn{border:1px solid #cfe7e3;background:#fff;color:var(--teal-dark);padding:9px 14px;border-radius:10px;font:650 12px inherit;cursor:pointer;transition:.18s ease}
+.btn:hover{background:var(--soft);border-color:#a9d8d1;transform:translateY(-1px)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:white;box-shadow:0 6px 16px rgba(42,169,157,.17)}
+.btn.primary:hover{background:var(--teal-dark)}
+main{padding:76px 0 90px}
+.hero{text-align:center;max-width:680px;margin:0 auto 43px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid #d8eeea;background:rgba(255,255,255,.8);border-radius:99px;color:var(--teal-dark);font-size:10px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.dot{width:6px;height:6px;border-radius:50%;background:#48b9ad;box-shadow:0 0 0 4px #e5f6f3}
+h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.055em;line-height:1.04;margin:19px 0 13px;font-weight:780}
+.hero p{margin:0;color:var(--muted);font-size:15px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 15px}
+.section-head h2{margin:0;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#829694;font-weight:800}
+.count{font-size:11px;color:#91a5a2}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.site-card{position:relative;display:flex;flex-direction:column;min-height:210px;padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;overflow:hidden}
+.site-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#4cc7b9,#a5e1d9);opacity:.9}
+.site-card:hover{transform:translateY(-4px);border-color:#b9dfda;box-shadow:0 22px 48px rgba(31,91,85,.11)}
+.card-top{display:flex;align-items:center;justify-content:space-between}
+.site-icon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--teal-dark);font-size:20px;font-weight:800}
+.external{width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;color:#91a6a3;font-size:16px}
+.site-card h3{margin:22px 0 5px;font-size:18px;letter-spacing:-.025em}
+.site-card p{margin:0;color:var(--muted);font-size:12px}
+.card-bottom{margin-top:auto;padding-top:22px;display:flex;align-items:center;justify-content:space-between;color:var(--teal-dark);font-size:11px;font-weight:750}
+.empty{grid-column:1/-1;padding:26px;border:1px dashed #d7e8e5;border-radius:16px;text-align:center;color:#91a5a2;font-size:13px;background:rgba(255,255,255,.55)}
+footer{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;justify-content:space-between;gap:14px;color:#9aaba9;font-size:10px;letter-spacing:.04em}
+.hidden{display:none!important}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:58px 0 70px}}
+@media(max-width:520px){.shell{width:min(100% - 30px,1080px)}header{height:70px}.auth-label{display:none}.brand{font-size:14px}.cards{grid-template-columns:1fr}.site-card{min-height:185px}main{padding:48px 0 58px}.hero{margin-bottom:34px}footer{flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="shell">
-<header><a class="brand" href="./">ORIANT <span>CONTROL</span></a><div class="topright">Единая панель проектов · v0.1</div></header>
+<header>
+  <a class="brand" href="./" aria-label="Oriant Panel">
+    <span class="brand-mark">O</span><span>ORIANT</span><span>PANEL</span>
+  </a>
+  <div class="auth">
+    <span class="auth-label" id="auth-label">Публичный доступ</span>
+    <button class="btn primary" id="login-btn" type="button">Войти</button>
+    <button class="btn hidden" id="logout-btn" type="button">Выйти</button>
+  </div>
+</header>
 <main>
-<section class="hero"><div class="eyebrow">Центр управления</div><h1>Все проекты.<br>Одно место.</h1><p class="intro">Панель для контроля инфраструктуры Oriant: репозитории, базы данных, серверные функции и инструменты. Подключения и действия будем добавлять постепенно.</p></section>
-
-<section class="authbar" id="authbar">
-  <div class="authuser"><div class="authmeta"><strong id="auth-title">Проверяем подключение GitHub…</strong><small id="auth-sub">Защищённая сессия через Cloudflare</small></div></div>
-  <div><button class="btn" id="login-btn" hidden>Войти через GitHub</button><button class="btn secondary" id="logout-btn" hidden>Выйти</button></div>
-</section>
-<section class="repo-live" id="neon-monitor">
-  <div class="section-title"><h2>Neon · состояние баз</h2><small id="neon-checked-at">Ожидает проверки</small></div>
-  <div class="repo-list" id="neon-list"><p class="muted">Статус Neon появится после входа через GitHub.</p></div>
-  <p class="muted" id="neon-note">Данные загружаются напрямую из Neon API через защищённый Cloudflare Worker.</p>
-</section>
-<section class="repo-live">
-  <div class="section-title"><h2>Репозитории GitHub</h2><small id="repo-count">Загрузка…</small></div>
-  <div class="repo-list" id="repo-list"><p class="muted">Загружаем репозитории…</p></div>
-</section>
-<div class="notice"><strong>Безопасный режим.</strong> Сейчас это стартовая панель со ссылками на проекты. Она не выполняет изменения в базах и production-системах. Секреты и API-ключи сюда вводить не нужно.</div>
-<div class="section-title"><h2>Интеграции</h2><small>Подключим поэтапно</small></div>
-<section class="grid">
-<article class="card"><div class="card-head"><div class="icon">⌘</div><span class="status">Настроим</span></div><h3>GitHub</h3><p>Репозитории, коммиты, проверки и развёртывания.</p><a class="link" href="https://github.com/oriant765" target="_blank" rel="noopener">Открыть GitHub ↗</a></article>
-<article class="card"><div class="card-head"><div class="icon">▤</div><span class="status">Настроим</span></div><h3>Neon</h3><p>Ветки базы данных, таблицы, запросы и состояние.</p><a class="link" href="https://console.neon.tech/" target="_blank" rel="noopener">Открыть Neon ↗</a></article>
-<article class="card"><div class="card-head"><div class="icon">◈</div><span class="status">Настроим</span></div><h3>Supabase</h3><p>Edge Functions, логи и оставшиеся сервисы.</p><a class="link" href="https://supabase.com/dashboard" target="_blank" rel="noopener">Открыть Supabase ↗</a></article>
-<article class="card"><div class="card-head"><div class="icon">☁</div><span class="status">Настроим</span></div><h3>Cloudflare</h3><p>Workers, маршруты, окружения и диагностика.</p><a class="link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Открыть Cloudflare ↗</a></article>
-<article class="card"><div class="card-head"><div class="icon">▲</div><span class="status">Настроим</span></div><h3>Vercel</h3><p>Проекты, деплои, домены, переменные окружения и логи.</p><a class="link" href="https://vercel.com/dashboard" target="_blank" rel="noopener">Открыть Vercel ↗</a></article>
-<article class="card"><div class="card-head"><div class="icon">🚂</div><span class="status">Настроим</span></div><h3>Railway</h3><p>Сервисы, окружения, деплои, переменные и журналы.</p><a class="link" href="https://railway.com/dashboard" target="_blank" rel="noopener">Открыть Railway ↗</a></article>
-</section>
-<div class="section-title"><h2>Проекты Oriant</h2><small>Быстрый переход</small></div>
-<section class="projects" id="projects-list">
-<a class="project" href="https://twitch-highlights.vercel.app/" target="_blank" rel="noopener"><span><strong>Twitch Highlights</strong><small>Автоматическая нарезка лучших моментов Twitch-стримов</small></span><span class="arrow">↗</span></a>
-</section>
-<p class="muted" id="projects-note">Новые проекты из подключённых GitHub-репозиториев будут появляться здесь автоматически после входа.</p>
+  <section class="hero">
+    <div class="eyebrow"><span class="dot"></span> ORIANT · WEB APPS</div>
+    <h1>Все сайты.<br>В одном месте.</h1>
+    <p id="hero-copy">Быстрый доступ к проектам Oriant.</p>
+  </section>
+  <section aria-labelledby="sites-heading">
+    <div class="section-head">
+      <h2 id="sites-heading">Сайты</h2>
+      <span class="count" id="site-count">1 проект</span>
+    </div>
+    <div class="cards" id="site-list"></div>
+  </section>
 </main>
-<footer><span>ORIANT CONTROL PANEL</span><span>Доступ только владельцу · Изменения production — с подтверждением</span></footer>
+<footer><span>© ORIANT PANEL</span><span>Лаконичный доступ к проектам Oriant</span></footer>
 </div>
-
 <script>
 (() => {
   const API = "https://oriant-control-api.oriant765.workers.dev";
-  const $ = (id) => document.getElementById(id);
-  const descriptions = {
-    "oriant-flow":"Генератор рифм и рэп-дуэли",
-    "PhoneRecord-Importer":"Импорт записей звонков",
-    "PhoneRecord-Transcriber":"Расшифровка звонков",
-    "oriant-control-panel":"Сама панель управления",
-    "oriant-edge-functions":"Telegram webhook и серверные функции · проверки Deno и Neon"
-  };
+  const publicSites = [
+    {name:"Twitch Highlights",description:"Автоматическая нарезка лучших моментов Twitch-стримов.",url:"https://twitch-highlights.vercel.app/",icon:"✦",label:"Открыть сайт"}
+  ];
+  // Добавляй новые закрытые ссылки сюда — они появятся только после авторизации.
+  const privateSites = [
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  function render(sites) {
+    $("site-list").innerHTML = sites.map(site => `
+      <a class="site-card" href="${esc(site.url)}" target="_blank" rel="noopener noreferrer">
+        <div class="card-top"><div class="site-icon">${esc(site.icon || "↗")}</div><span class="external">↗</span></div>
+        <h3>${esc(site.name)}</h3>
+        <p>${esc(site.description || "")}</p>
+        <div class="card-bottom"><span>${esc(site.label || "Открыть сайт")}</span><span>→</span></div>
+      </a>`).join("") || '<div class="empty">Пока здесь нет дополнительных сайтов.</div>';
+    $("site-count").textContent = sites.length + (sites.length === 1 ? " проект" : " проекта");
+  }
   async function api(path, options={}) {
-    const response = await fetch(API + path, { credentials:"include", ...options });
+    const response = await fetch(API + path, {credentials:"include", ...options});
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || data.error || ("HTTP " + response.status));
     return data;
   }
-  function showLoggedOut(message) {
-    $("auth-title").textContent = message || "GitHub не подключён";
-    $("auth-sub").textContent = "Войдите, чтобы загрузить репозитории и статусы Actions";
-    $("login-btn").hidden = false; $("logout-btn").hidden = true;
-    $("repo-count").textContent = "Требуется вход";
-    $("repo-list").innerHTML = '<p class="muted">После входа здесь появятся ваши репозитории.</p>';
-  }
-  async function loadRuns(repo) {
-    const node = document.getElementById("run-" + repo.name);
-    try {
-      const owner = repo.full_name.split("/")[0];
-      const data = await api("/api/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repo.name) + "/actions/runs");
-      const runs = data.workflow_runs || data.runs || [];
-      if (!runs.length) { node.textContent = "Actions: запусков пока нет"; return; }
-      const r = runs[0];
-      const status = r.conclusion || r.status || "unknown";
-      node.textContent = "Последний запуск: " + status + (r.name ? " · " + r.name : "");
-      node.className = "run " + (status === "success" ? "success" : (["failure","cancelled","timed_out"].includes(status) ? "failure" : "pending"));
-    } catch(e) { node.textContent = "Статус Actions недоступен"; }
-  }
-  function renderProjects(repos=[]) {
-    const section = $("projects-list");
-    if (!section) return;
-    const known = new Set(["twitch-highlights", "oriant-control-panel", "oriant-edge-functions"]);
-    const additions = repos.filter(r => !known.has(r.name)).map(r => {
-      const safeName = String(r.name || r.full_name).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-      const safeUrl = String(r.html_url || ("https://github.com/" + r.full_name)).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
-      return '<a class="project" href="' + safeUrl + '" target="_blank" rel="noopener"><span><strong>' + safeName + '</strong><small>GitHub-проект · ' + String(r.description || "Новый проект Oriant").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + '</small></span><span class="arrow">↗</span></a>';
-    }).join("");
-    section.insertAdjacentHTML("beforeend", additions);
-    const note = $("projects-note");
-    if (note) note.textContent = additions ? "Список автоматически дополнен репозиториями GitHub. Чтобы добавить новый проект, создай репозиторий в подключённом аккаунте." : "Сейчас отображается основной проект. Новые репозитории GitHub появятся здесь автоматически после входа.";
-  }
-  async function loadRepos() {
-    const data = await api("/api/repos");
-    const repos = data.repositories || [];
-    renderProjects(repos);
-    // Edge Functions отслеживаем отдельно: репозиторий может отсутствовать в ограниченном списке OAuth-доступа.
-    if (!repos.some(r => r.full_name === "oriant765/oriant-edge-functions")) {
-      repos.push({name:"oriant-edge-functions",full_name:"oriant765/oriant-edge-functions",html_url:"https://github.com/oriant765/oriant-edge-functions",default_branch:"neon-adaptation"});
-    }
-    $("repo-count").textContent = repos.length + " репозитория";
-    if (!repos.length) { $("repo-list").innerHTML = '<p class="muted">Приложению пока не предоставлен доступ к репозиториям.</p>'; return; }
-    $("repo-list").innerHTML = repos.map(r => {
-      const owner = r.full_name.split("/")[0];
-      return '<article class="repo-item"><a href="' + r.html_url + '" target="_blank" rel="noopener">' + r.name + ' ↗</a><small>' + (descriptions[r.name] || "GitHub-репозиторий") + ' · ветка ' + r.default_branch + '</small><div class="run" id="run-' + r.name + '">Проверяем Actions…</div></article>';
-    }).join("");
-    repos.forEach(loadRuns);
-  }
-  async function loadNeon() {
-    const list = $("neon-list"), stamp = $("neon-checked-at"), note = $("neon-note");
-    if (!list) return;
-    try {
-      const data = await api("/api/neon/status");
-      const labels = {
-        "br-proud-mouse-bjaiq5ke": "Production",
-        "br-orange-rice-bjx5faxy": "Test"
-      };
-      const branches = data.branches || [];
-      const endpoints = data.endpoints || [];
-      if (!branches.length) throw new Error("Neon не вернул сведения о двух ожидаемых ветках");
-      list.innerHTML = branches.map(b => {
-        const label = labels[b.id] || "Neon";
-        const endpoint = endpoints.find(e => e.branch_id === b.id);
-        const branchState = String(b.current_state || "unknown");
-        const computeState = endpoint ? String(endpoint.current_state || "unknown") : "endpoint отсутствует";
-        const size = b.logical_size == null ? "Размер недоступен" : (Number(b.logical_size) / 1048576).toLocaleString("ru-RU", {maximumFractionDigits:1}) + " МиБ";
-        const branchClass = branchState === "ready" ? "success" : "pending";
-        const computeClass = computeState === "active" ? "success" : (computeState === "idle" ? "pending" : "pending");
-        const url = "https://console.neon.tech/app/projects/steep-leaf-04013676/branches/" + encodeURIComponent(b.id);
-        return '<article class="repo-item"><a href="' + url + '" target="_blank" rel="noopener">' + label + ' ↗</a><small>Ветка ' + String(b.name || label).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])) + ' · ' + size + '</small><div class="run ' + branchClass + '">Ветка: ' + branchState.replace(/[&<>"']/g, "") + '</div><div class="run ' + computeClass + '">Compute: ' + computeState.replace(/[&<>"']/g, "") + '</div></article>';
-      }).join("");
-      stamp.textContent = "Проверено: " + new Date(data.checked_at || Date.now()).toLocaleString("ru-RU");
-      note.textContent = "Статусы и размер данных обновляются автоматически раз в минуту. API-ключ хранится только в Cloudflare.";
-    } catch (e) {
-      stamp.textContent = "Проверка не удалась";
-      note.textContent = "Не удалось обновить статус Neon: " + e.message;
-      list.innerHTML = '<p class="muted">Нет актуальных данных. Попробуйте обновить страницу позже.</p>';
-    }
+  function loggedOut() {
+    render(publicSites);
+    $("auth-label").textContent = "Публичный доступ";
+    $("login-btn").classList.remove("hidden");
+    $("logout-btn").classList.add("hidden");
+    $("hero-copy").textContent = "Быстрый доступ к проектам Oriant.";
   }
   async function init() {
     try {
       const me = await api("/api/me");
-      if (!me.authenticated) { showLoggedOut(); return; }
-      $("auth-title").textContent = "Подключён GitHub: " + me.user.login;
-      $("auth-sub").textContent = "Авторизация активна · защищённая сессия";
-      $("login-btn").hidden = true; $("logout-btn").hidden = false;
-      await loadRepos();
-      await loadNeon();
-      setInterval(loadNeon, 60000);
-    } catch(e) {
-      showLoggedOut("Не удалось проверить авторизацию");
-      $("auth-sub").textContent = e.message;
+      if (!me.authenticated) return loggedOut();
+      render([...publicSites, ...privateSites]);
+      $("auth-label").textContent = "Вы вошли как " + (me.user?.login || "Oriant");
+      $("login-btn").classList.add("hidden");
+      $("logout-btn").classList.remove("hidden");
+      $("hero-copy").textContent = "Все доступные сайты и проекты Oriant.";
+    } catch (e) {
+      loggedOut();
     }
   }
-  $("login-btn").addEventListener("click", () => location.href = API + "/auth/login");
+  $("login-btn").addEventListener("click", () => { location.href = API + "/auth/login"; });
   $("logout-btn").addEventListener("click", async () => {
     try { await api("/auth/logout", {method:"POST"}); } catch(e) {}
-    showLoggedOut("Вы вышли из GitHub");
+    loggedOut();
   });
+  render(publicSites);
   init();
 })();
 </script>
