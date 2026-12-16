@@ -41,6 +41,8 @@ h1{font-size:clamp(38px,6vw,58px);letter-spacing:-.055em;line-height:1.04;margin
 .site-card p{margin:0;color:var(--muted);font-size:12px}
 .card-bottom{margin-top:auto;padding-top:22px;display:flex;align-items:center;justify-content:space-between;color:var(--teal-dark);font-size:11px;font-weight:750}
 .empty{grid-column:1/-1;padding:26px;border:1px dashed #d7e8e5;border-radius:16px;text-align:center;color:#91a5a2;font-size:13px;background:rgba(255,255,255,.55)}
+.railway-section{margin-top:42px}.railway-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.railway-card{padding:19px 21px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.railway-card h3{margin:0 0 15px;font-size:15px}.railway-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.railway-value{padding:12px;background:#f6fbfa;border-radius:11px}.railway-value span{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.railway-value strong{font-size:20px;letter-spacing:-.03em}.railway-error{color:#a75a4c;font-size:12px}.railway-note{color:#8a9b99;font-size:10px;margin:12px 0 0}
+@media(max-width:520px){.railway-grid{grid-template-columns:1fr}.railway-values{gap:8px}}
 footer{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;justify-content:space-between;gap:14px;color:#9aaba9;font-size:10px;letter-spacing:.04em}
 .hidden{display:none!important}
 @media(max-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:58px 0 70px}}
@@ -71,6 +73,11 @@ footer{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;justify
       <span class="count" id="site-count">1 проект</span>
     </div>
     <div class="cards" id="site-list"></div>
+  </section>
+  <section class="railway-section hidden" id="railway-section" aria-labelledby="railway-heading">
+    <div class="section-head"><h2 id="railway-heading">Railway · Кредитный баланс</h2><span class="count" id="railway-status">Загрузка</span></div>
+    <div class="railway-grid" id="railway-list"><div class="empty">Получаем данные Railway…</div></div>
+    <p class="railway-note">Данные загружаются напрямую из Railway API. Показаны доступные поля кредитного баланса; расход не подменяет остаток.</p>
   </section>
 </main>
 <footer><span>© ORIANT PANEL</span><span>Лаконичный доступ к проектам Oriant</span></footer>
@@ -106,11 +113,44 @@ footer{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;justify
     return data;
   }
   function loggedOut() {
+    $("railway-section").classList.add("hidden");
     render(publicSites);
     $("auth-label").textContent = "Публичный доступ";
     $("login-btn").classList.remove("hidden");
     $("logout-btn").classList.add("hidden");
     $("hero-copy").textContent = "Быстрый доступ к проектам Oriant.";
+  }
+  const money = value => {
+    if (value === null || value === undefined || value === "") return "—";
+    const n = Number(value);
+    return Number.isFinite(n) ? "$" + n.toFixed(2) : esc(value);
+  };
+  async function loadRailway() {
+    $("railway-section").classList.remove("hidden");
+    $("railway-status").textContent = "Обновление…";
+    $("railway-list").innerHTML = '<div class="empty">Получаем данные двух аккаунтов…</div>';
+    try {
+      const result = await api("/api/railway/credits");
+      const accounts = result.accounts || [];
+      $("railway-list").innerHTML = accounts.map(account => {
+        if (!account.ok) return `<article class="railway-card"><h3>${esc(account.account)}</h3><div class="railway-error">${esc(account.error || "Не удалось получить данные")}</div></article>`;
+        const customer = account.customer || {};
+        const hasCredit = Object.prototype.hasOwnProperty.call(customer, "creditBalance");
+        const hasRemaining = Object.prototype.hasOwnProperty.call(customer, "remainingUsageCreditBalance");
+        return `<article class="railway-card">
+          <h3>${esc(account.account)}</h3>
+          <div class="railway-values">
+            <div class="railway-value"><span>Кредитный баланс</span><strong>${hasCredit ? money(customer.creditBalance) : "—"}</strong></div>
+            <div class="railway-value"><span>Остаток usage-кредитов</span><strong>${hasRemaining ? money(customer.remainingUsageCreditBalance) : "—"}</strong></div>
+          </div>
+          ${(!hasCredit && !hasRemaining) ? '<div class="railway-error">Railway не вернул поля баланса.</div>' : ''}
+        </article>`;
+      }).join("") || '<div class="empty">Нет данных Railway.</div>';
+      $("railway-status").textContent = "Обновлено";
+    } catch (error) {
+      $("railway-list").innerHTML = `<div class="empty">${esc(error.message || "Не удалось загрузить баланс")}</div>`;
+      $("railway-status").textContent = "Ошибка";
+    }
   }
   async function init() {
     try {
@@ -121,6 +161,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 28px;display:flex;justify
       $("login-btn").classList.add("hidden");
       $("logout-btn").classList.remove("hidden");
       $("hero-copy").textContent = "Все доступные сайты и проекты Oriant.";
+      if ((me.user?.login || "").toLowerCase() === "oriant765") loadRailway();
     } catch (e) {
       loggedOut();
     }
