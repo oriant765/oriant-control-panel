@@ -168,10 +168,12 @@ body[data-theme="dark"] footer{border-color:var(--line)}
         if (!account.ok) return `<article class="railway-card"><h3>${esc(account.account)}</h3><div class="railway-error">${esc(account.error || "Не удалось получить данные")}</div></article>`;
         const customer = account.customer || {};
         const hasCredit = Object.prototype.hasOwnProperty.call(customer, "creditBalance");
+        const hasCurrentUsage = Object.prototype.hasOwnProperty.call(customer, "currentUsage");
         const balance = Number(customer.creditBalance);
-        const validBalance = hasCredit && Number.isFinite(balance);
+        const currentUsage = Number(customer.currentUsage);
+        const validBalance = hasCredit && hasCurrentUsage && Number.isFinite(balance) && Number.isFinite(currentUsage);
         const limit = 5;
-        const remaining = validBalance ? Math.max(0, Math.min(limit, balance)) : 0;
+        const remaining = validBalance ? Math.max(0, Math.min(limit, balance - currentUsage)) : 0;
         const used = validBalance ? Math.max(0, limit - remaining) : 0;
         const percent = validBalance ? Math.round((remaining / limit) * 100) : 0;
         return `<article class="railway-card">
@@ -180,7 +182,7 @@ body[data-theme="dark"] footer{border-color:var(--line)}
             <div class="railway-balance"><strong>${money(remaining)}</strong><span>из $5 бесплатно</span></div>
             <div class="railway-progress" role="progressbar" aria-label="Остаток бесплатного лимита" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><span style="width:${percent}%"></span></div>
             <div class="railway-meta"><span>Осталось ${percent}%</span><span>Использовано ${money(used)} (${100 - percent}%)</span></div>
-          ` : '<div class="railway-error">Railway не вернул корректный кредитный баланс.</div>'}
+          ` : '<div class="railway-error">Railway не вернул корректные значения Credit Balance и Current Usage.</div>'}
         </article>`;
       }).join("") || '<div class="empty">Нет данных Railway.</div>';
       $("railway-status").textContent = "Обновлено";
