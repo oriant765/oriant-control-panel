@@ -63,7 +63,7 @@ body[data-theme="dark"] .external{border-color:var(--line);color:#b7a5c9}
 body[data-theme="dark"] .empty{background:#1b1528;border-color:#493260;color:#aaa0ba}
 body[data-theme="dark"] .railway-progress{background:#38294d}
 body[data-theme="dark"] footer{border-color:var(--line)}
-</style>
+.theme-toggle{width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--teal-dark);cursor:pointer;transition:.18s}.theme-toggle:hover{background:var(--soft);transform:translateY(-1px)}.theme-toggle svg{width:16px;height:16px;display:block}body[data-theme="dark"] .theme-toggle{background:#251a35;border-color:#493260;color:#e0c5fa}body[data-theme="dark"] .theme-toggle:hover{background:#332146;border-color:#71449a}</style>
 </head>
 <body>
 <div class="shell">
@@ -73,7 +73,7 @@ body[data-theme="dark"] footer{border-color:var(--line)}
   </a>
   <div class="auth">
     <span class="auth-label" id="auth-label">Публичный доступ</span>
-    <button class="btn" id="theme-btn" type="button" aria-label="Переключить тему">Тёмная тема</button>
+    <button class="theme-toggle" id="theme-btn" type="button" aria-label="Включить тёмную тему" title="Переключить тему"></button>
     <button class="btn primary" id="login-btn" type="button">Войти</button>
     <button class="btn hidden" id="logout-btn" type="button">Выйти</button>
   </div>
@@ -115,7 +115,9 @@ body[data-theme="dark"] footer{border-color:var(--line)}
   const themeButton = $("theme-btn");
   function applyTheme(theme) {
     document.body.dataset.theme = theme;
-    themeButton.textContent = theme === "dark" ? "Светлая тема" : "Тёмная тема";
+    themeButton.innerHTML = theme === "dark" ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>';
+    themeButton.setAttribute("aria-label", theme === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
+    themeButton.title = theme === "dark" ? "Светлая тема" : "Тёмная тема";
     document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#100d18" : "#f7fbfa";
   }
   const savedTheme = (() => { try { return localStorage.getItem("oriant-panel-theme"); } catch(e) { return null; } })();
