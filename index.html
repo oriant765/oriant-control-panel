@@ -161,7 +161,7 @@ body[data-theme="dark"] footer{border-color:var(--line)}
   async function loadRailway() {
     $("railway-section").classList.remove("hidden");
     $("railway-status").textContent = "Обновление…";
-    $("railway-list").innerHTML = '<div class="empty">Получаем данные двух аккаунтов…</div>';
+    $("railway-list").innerHTML = "";
     try {
       const result = await api("/api/railway/credits");
       const accounts = result.accounts || [];
